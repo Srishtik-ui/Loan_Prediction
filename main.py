@@ -22,12 +22,9 @@ app.add_middleware(
 # -----------------------------
 BASE_DIR = os.path.dirname(__file__)
 MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
+
 if not os.path.exists(MODEL_PATH):
-    fallback_path = os.path.join(BASE_DIR, "model (1).pkl")
-    if os.path.exists(fallback_path):
-        MODEL_PATH = fallback_path
-    else:
-        raise FileNotFoundError("model.pkl not found in project folder")
+    raise FileNotFoundError("model.pkl not found in project folder")
 
 with open(MODEL_PATH, "rb") as f:
     model = pickle.load(f)

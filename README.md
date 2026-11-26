@@ -1,86 +1,113 @@
-# Loan approval
+# Loan Prediction — Eligibility & Risk Desk
 
-# 🏦 Loan Approval Prediction System
+A full-stack Machine Learning web application that predicts retail loan approval status and visualizes applicant solvency, debt-service burden, and repayment schedules in real time.
 
-A Machine Learning based Loan Approval Prediction System that predicts whether a loan application will be approved or rejected based on applicant details such as income, credit history, employment status, and other financial factors.
-
-This project demonstrates complete ML workflow including data preprocessing, feature engineering, model training, evaluation, and deployment.
+**Live Demo:** https://loanprediction-blush.vercel.app
 
 ---
 
-## 🚀 Project Objective
+## Architecture
 
-To build a classification model that predicts loan approval status using applicant-level financial and demographic information.
+```mermaid
+flowchart LR
+    A["Browser Dashboard<br/>(index.html · SVG Charts)"] -->|"POST /predict (JSON)"| B["FastAPI Service<br/>(main.py)"]
+    B -->|"DataFrame (11 features)"| C["Scikit-learn Pipeline<br/>(model.pkl)"]
+    C -->|"Prediction + Confidence"| B
+    B -->|"JSON Response"| A
+```
 
----
-
-## 📊 Dataset Overview
-
-- 614 observations
-- 13 input features
-- 1 target variable (Loan_Status)
-
-### Key Features:
-- Gender
-- Married
-- Dependents
-- Education
-- Self_Employed
-- ApplicantIncome
-- CoapplicantIncome
-- LoanAmount
-- Loan_Amount_Term
-- Credit_History
-- Property_Area
-- Loan_Status (Target)
+### Layers
+1. **Presentation Layer (`index.html`)** — Single-file dashboard with live KPI calculations (`₹` / `en-IN`), custom SVG visualizations (Debt-Service Burden radial gauge, interactive Principal Amortization curve, and Profile Benchmarks), sample applicant presets, and a `localStorage`-backed Evaluation Ledger.
+2. **API Layer (`main.py`)** — FastAPI service serving the dashboard on `GET /` and running inference on `POST /predict` with Pydantic request validation (`LoanInput`).
+3. **Inference Layer (`model.pkl`)** — Serialized `scikit-learn` (`1.6.1`) preprocessing and classification pipeline that handles encoding and prediction directly from raw input features.
+4. **Deployment (`vercel.json`)** — Serverless Python deployment on Vercel routing all traffic to `main.py` via `@vercel/python`.
 
 ---
 
-## 🛠️ Tech Stack
+## Dataset & Input Features
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Streamlit (for deployment)
+Trained on 614 historical loan applications with 11 input features and 1 binary target (`Loan_Status`):
 
----
-
-## 🔄 Machine Learning Workflow
-
-### 1️⃣ Data Preprocessing
-- Handling missing values
-- Encoding categorical variables
-- Feature scaling (if required)
-
-### 2️⃣ Exploratory Data Analysis (EDA)
-- Distribution analysis
-- Correlation heatmap
-- Class imbalance checking
-- SMOTE (for balancing target variable)
-
-### 3️⃣ Model Building
-Models implemented:
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- Support Vector Machine
-
-### 4️⃣ Model Evaluation
-- Accuracy Score
-- Precision
-- Recall
-- Confusion Matrix
-- Classification Report
+| Feature | Type | Description |
+| :--- | :--- | :--- |
+| `Gender` | Categorical | `Male` / `Female` |
+| `Married` | Categorical | `Yes` / `No` |
+| `Dependents` | Categorical | `0`, `1`, `2`, `3+` |
+| `Education` | Categorical | `Graduate` / `Not Graduate` |
+| `Self_Employed` | Categorical | `Yes` / `No` |
+| `ApplicantIncome` | Numeric | Monthly applicant income (`₹`) |
+| `CoapplicantIncome` | Numeric | Monthly co-applicant income (`₹`) |
+| `LoanAmount` | Numeric | Requested loan amount (`₹` in thousands) |
+| `Loan_Amount_Term` | Numeric | Repayment term in months (e.g. `360`) |
+| `Credit_History` | Numeric | `1.0` (Good) / `0.0` (Adverse) |
+| `Property_Area` | Categorical | `Urban` / `Semiurban` / `Rural` |
 
 ---
 
-## 📈 Best Model
+## Tech Stack
 
-Random Forest achieved the highest performance after hyperparameter tuning.
+- **Backend:** FastAPI, Uvicorn, Pydantic
+- **ML & Data:** Scikit-learn (`1.6.1`), Pandas
+- **Frontend:** Vanilla HTML5, CSS3, JavaScript, Custom SVG Charts
+- **Hosting:** Vercel (`@vercel/python`)
 
 ---
 
-## 📂 Project Structure
+## API Reference
+
+### `POST /predict`
+
+**Request Body:**
+```json
+{
+  "Gender": "Male",
+  "Married": "Yes",
+  "Dependents": "1",
+  "Education": "Graduate",
+  "Self_Employed": "No",
+  "ApplicantIncome": 7200,
+  "CoapplicantIncome": 2400,
+  "LoanAmount": 145,
+  "Loan_Amount_Term": 360,
+  "Credit_History": 1,
+  "Property_Area": "Semiurban"
+}
+```
+
+**Response:**
+```json
+{
+  "prediction": "Loan Approved ✅",
+  "approved": true,
+  "confidence": 85.0
+}
+```
+
+---
+
+## Local Setup
+
+1. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Start the server**
+   ```bash
+   uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+3. Open `http://127.0.0.1:8000` in your browser.
+
+---
+
+## Project Structure
+
+```text
+Loan_Prediction/
+├── index.html          # Editorial Finance dashboard & custom SVG charts
+├── main.py             # FastAPI app, Pydantic schema, and /predict endpoint
+├── model.pkl           # Serialized scikit-learn (1.6.1) pipeline
+├── requirements.txt    # Pinned Python dependencies
+├── vercel.json         # Vercel @vercel/python routing configuration
+├── .gitignore          # Ignored local/build artifacts
+└── README.md           # Project architecture and documentation
+```
