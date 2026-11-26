@@ -9,10 +9,10 @@ A full-stack Machine Learning web application that predicts retail loan approval
 ## Architecture
 
 ```mermaid
-flowchart LR
-    A["Browser Dashboard<br/>(index.html · SVG Charts)"] -->|"POST /predict (JSON)"| B["FastAPI Service<br/>(main.py)"]
-    B -->|"DataFrame (11 features)"| C["Scikit-learn Pipeline<br/>(model.pkl)"]
-    C -->|"Prediction + Confidence"| B
+flowchart TD
+    A["Browser Dashboard (index.html)"] -->|"POST /predict"| B["FastAPI Service (main.py)"]
+    B -->|"11 Features"| C["Scikit-learn Pipeline (model.pkl)"]
+    C -->|"Verdict & Confidence"| B
     B -->|"JSON Response"| A
 ```
 
